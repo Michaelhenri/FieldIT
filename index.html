@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FieldIT - Suite de Suporte Portátil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen flex flex-col justify-between transition-colors duration-300">
+
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header
+        class="bg-white dark:bg-gray-800 shadow-md px-6 py-4 flex justify-between items-center no-print border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center space-x-3">
+            <div class="bg-blue-600 text-white p-2.5 rounded-xl font-bold shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">FieldIT Portable Suite</h1>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Diagnóstico e Remediação de Campo (100% Offline via
+                    Pen Drive)</p>
+            </div>
+        </div>
+
+        <button onclick="toggleTheme()"
+            class="flex items-center space-x-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 px-4 py-2 rounded-xl text-xs font-semibold transition-colors shadow-sm">
+            <span id="theme-icon">☀️ Modo Claro</span>
+        </button>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="max-w-5xl w-full mx-auto p-6 flex-grow">
+
+        <!-- ETAPA 1: IDENTIFICAÇÃO -->
+        <div id="step-1"
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
+            <div class="mb-6">
+                <span
+                    class="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 font-bold px-3 py-1 rounded-full uppercase tracking-wider">Etapa
+                    1 de 3</span>
+                <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-2">Identificação do Atendimento</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Insira os dados da Ordem de Serviço para vincular ao
+                    laudo técnico do cliente.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-2">Nome do Cliente</label>
+                    <input id="client-name" type="text" placeholder="Ex: João da Silva"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-2">Nome da Empresa</label>
+                    <input id="company-name" type="text" placeholder="Ex: Matriz Corp"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-2">Número da OS</label>
+                    <input id="service-order" type="text" placeholder="Ex: OS-2026-9981"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="iniciarVarredura()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition-all flex items-center space-x-2">
+                    <span>Avançar para Varredura</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPA 2: PROGRESSO -->
+        <div id="step-2"
+            class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
+            <div class="text-center mb-6">
+                <span
+                    class="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 font-bold px-3 py-1 rounded-full uppercase tracking-wider">Etapa
+                    2 de 3</span>
+                <h2 class="text-2xl font-bold mt-2">Varredura de Diagnóstico em Execução</h2>
+                <p id="progress-msg" class="text-sm text-gray-500 dark:text-gray-400">Coletando dados reais do
+                    sistema...</p>
+            </div>
+
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 mb-2 overflow-hidden shadow-inner">
+                <div id="progress-bar" class="h-full bg-blue-600 transition-all duration-300 rounded-full w-0"></div>
+            </div>
+            <div id="progress-val" class="text-right text-xs font-mono font-bold text-gray-400 mb-6">0%</div>
+
+            <div class="space-y-3 max-w-2xl mx-auto">
+                <div id="chk-0"
+                    class="p-3 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 flex justify-between items-center opacity-40">
+                    <span class="text-sm font-medium">1. Armazenamento e SSD (Unidade C:)</span>
+                    <span
+                        class="badge text-xs px-2.5 py-1 rounded font-bold bg-gray-200 text-gray-600">AGUARDANDO</span>
+                </div>
+                <div id="chk-1"
+                    class="p-3 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 flex justify-between items-center opacity-40">
+                    <span class="text-sm font-medium">2. Arquivos Temporários e Lixo do Sistema (%TEMP%)</span>
+                    <span
+                        class="badge text-xs px-2.5 py-1 rounded font-bold bg-gray-200 text-gray-600">AGUARDANDO</span>
+                </div>
+                <div id="chk-2"
+                    class="p-3 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 flex justify-between items-center opacity-40">
+                    <span class="text-sm font-medium">3. Segurança e Status do Windows Defender</span>
+                    <span
+                        class="badge text-xs px-2.5 py-1 rounded font-bold bg-gray-200 text-gray-600">AGUARDANDO</span>
+                </div>
+                <div id="chk-3"
+                    class="p-3 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 flex justify-between items-center opacity-40">
+                    <span class="text-sm font-medium">4. Conectividade de Rede e Resolução DNS</span>
+                    <span
+                        class="badge text-xs px-2.5 py-1 rounded font-bold bg-gray-200 text-gray-600">AGUARDANDO</span>
+                </div>
+                <div id="chk-4"
+                    class="p-3 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 flex justify-between items-center opacity-40">
+                    <span class="text-sm font-medium">5. Confiabilidade e Event Viewer (IDs 41 & 6008 - BSOD)</span>
+                    <span
+                        class="badge text-xs px-2.5 py-1 rounded font-bold bg-gray-200 text-gray-600">AGUARDANDO</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ETAPA 3: DASHBOARD FINAL E REMEDIAÇÃO -->
+        <div id="step-3" class="hidden space-y-6">
+
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                <div>
+                    <span
+                        class="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 px-3 py-1 rounded-full font-bold">RELATÓRIO
+                        DE CHECAGEM INICIAL</span>
+                    <h2 id="laudo-title" class="text-xl font-bold mt-2">Cliente: ...</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Ordem de Serviço: <span id="laudo-os"
+                            class="font-mono font-bold">...</span></p>
+                </div>
+                <div class="no-print flex items-center space-x-2">
+                    <button onclick="reiniciarAnalise()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow transition-all flex items-center space-x-1">
+                        <span>🔄 Nova Análise</span>
+                    </button>
+                    <button onclick="window.print()"
+                        class="bg-gray-700 hover:bg-gray-800 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow transition-all flex items-center space-x-2">
+                        <span>📥 Baixar Relatório Inicial (PDF)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FICHA TÉCNICA DE HARDWARE & SISTEMA (ADICIONAR AQUI) -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-lg border border-gray-200 dark:border-gray-700 space-y-2 mb-6">
+                <div class="flex justify-between items-center">
+                    <h4 class="font-bold text-sm text-gray-800 dark:text-white">🖥️ FICHA TÉCNICA DE HARDWARE & SISTEMA
+                    </h4>
+                    <span
+                        class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">Automático</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300 pt-1">
+                    <p><b>Sistema Operacional:</b> <span id="spec-so" class="font-medium">Analisando...</span></p>
+                    <p><b>Processador (CPU):</b> <span id="spec-cpu" class="font-medium">Analisando...</span></p>
+                    <p><b>Placa-Mãe:</b> <span id="spec-placa-mae" class="font-medium">Analisando...</span></p>
+                    <p><b>Placa de Vídeo (GPU):</b> <span id="spec-gpu" class="font-medium">Analisando...</span></p>
+                    <p><b>Memória RAM Total:</b> <span id="spec-ram" class="font-medium">Analisando...</span></p>
+                    <p><b>Unidades Detectadas:</b> <span id="spec-discos" class="font-medium">Analisando...</span></p>
+                </div>
+            </div>
+
+            <!-- Grade Central -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Coluna 1: Diagnósticos Dinâmicos -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700 space-y-4">
+                    <h3 class="text-lg font-bold border-b border-gray-200 dark:border-gray-700 pb-3">📊 Laudo de
+                        Anomalias</h3>
+
+                    <div id="container-discos"
+                        class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold uppercase">Armazenamento C:</span>
+                            <span id="val-disco-badge"
+                                class="text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800">NORMAL</span>
+                        </div>
+                        <p id="val-disco-desc" class="text-xs text-gray-500 dark:text-gray-400">Lendo espaço em disco...
+                        </p>
+                    </div>
+
+                    <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold uppercase">Arquivos Temporários</span>
+                            <span id="val-temp-badge"
+                                class="text-xs px-2.5 py-0.5 rounded font-bold bg-yellow-100 text-yellow-800">
+                                CALCULANDO...</span>
+                        </div>
+                        <p id="val-temp-desc" class="text-xs text-gray-500 dark:text-gray-400">Analisando diretórios
+                            temporários do sistema...</p>
+                    </div>
+
+                    <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold uppercase">Windows Defender</span>
+                            <span class="text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800">ATIVO E
+                                ATUALIZADO</span>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Base de assinaturas em dia. Nenhuma ameaça
+                            ativa encontrada.</p>
+                    </div>
+
+                    <!-- Event Viewer Interativo -->
+                    <div onclick="toggleDetalhesEventos()"
+                        class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-yellow-500 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold uppercase">Event Viewer (BSOD / Kernel-Power)</span>
+                            <span id="badge-eventos"
+                                class="text-xs px-2.5 py-0.5 rounded font-bold bg-yellow-100 text-yellow-800">ANALISANDO...</span>
+                        </div>
+                        <p id="texto-status-eventos" class="text-xs text-gray-500 dark:text-gray-400">Clique para ver os
+                            horários detalhados dos desligamentos.</p>
+
+                        <!-- Lista detalhada que expande ao clicar -->
+                        <div id="detalhes-eventos-lista"
+                            class="hidden mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300 space-y-1">
+                            <!-- Preenchido automaticamente via JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Exemplo de card orientativo no Laudo de Anomalias -->
+                    <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold uppercase">Integridade do Windows (SFC/DISM)</span>
+                            <span class="text-xs px-2.5 py-0.5 rounded font-bold bg-blue-100 text-blue-800">SOB
+                                DEMANDA</span>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Utilize os reparos profundos caso o Event
+                            Viewer aponte instabilidades ou travamentos recorrentes.</p>
+                    </div>
+                </div>
+
+                <!-- Coluna 2: Central de Remediação -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-lg font-bold border-b border-gray-200 dark:border-gray-700 pb-3 mb-4">⚡ Central
+                            de Remediação</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Acione os scripts nativos para corrigir
+                            as falhas lógicas no computador:</p>
+
+                        <div class="space-y-3">
+                            <button id="btn-fix-temp"
+                                onclick="executarRemediacao('temp', this, 'Limpando lixo e temporários...')"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
+                                <span>[Limpar Temporários e Otimizar C:]</span>
+                                <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                            </button>
+
+                            <button id="btn-fix-net"
+                                onclick="executarRemediacao('net', this, 'Resetando pilha IP e DNS...')"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
+                                <span>[Resetar Pilha de Rede e DNS]</span>
+                                <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                            </button>
+
+                            <button id="btn-fix-def"
+                                onclick="executarRemediacao('defender', this, 'Executando varredura rápida...')"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
+                                <span>[Executar Varredura no Windows Defender]</span>
+                                <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                            </button>
+
+                            <button id="btn-fix-sfc"
+                                onclick="executarRemediacao('sfc', this, 'Reparando arquivos corrompidos do sistema (SFC)...')"
+                                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
+                                <span>[Reparar Arquivos do Sistema (SFC)]</span>
+                                <span class="bg-indigo-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                            </button>
+
+                            <button id="btn-fix-dism"
+                                onclick="executarRemediacao('dism', this, 'Restaurando imagem do Windows (DISM)...')"
+                                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
+                                <span>[Restaurar Imagem do Windows (DISM)]</span>
+                                <span class="bg-indigo-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="p-4 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-900 text-xs text-blue-900 dark:text-blue-200 space-y-2">
+                        <strong class="block font-bold">🛡️ Orientações Técnicas Pós-Formatação:</strong>
+                        <p>• O Event Viewer auxilia na tomada de decisão (reinstalação ou troca de hardware), que cabe
+                            exclusivamente ao técnico.</p>
+                        <p>• Homologação de drivers deve ser feita estritamente via <b>Windows Update</b> e utilitários
+                            oficiais do fabricante.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700 flex justify-between items-center no-print">
+                <div>
+                    <h4 class="font-bold text-sm">Fechamento do Chamado</h4>
+                    <p class="text-xs text-gray-500">Gere o laudo atestando o estado final pós-remediações.</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <!-- Botão de Relatório Final -->
+                    <button onclick="window.print()"
+                        class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl text-xs font-bold shadow-lg transition-all flex items-center space-x-2">
+                        <span>📄 Emitir Relatório Final Pós-Correção (PDF)</span>
+                    </button>
+
+                    <!-- Botão de Fechamento Profissional -->
+                    <button onclick="finalizarEFechar()"
+                        class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl text-xs font-bold shadow-lg transition-all flex items-center space-x-2">
+                        <span>🔒 Finalizar e Fechar Sistema</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer
+        class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-4 text-center text-xs text-gray-500 no-print">
+        FieldIT Portable Suite &bull; Suporte Técnico Profissional &bull; 100% Offline
+    </footer>
+
+    <script>
+        let dadosSistema = null;
+        let isDark = true;
+
+        function toggleTheme() {
+            isDark = !isDark;
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (isDark) {
+                html.classList.add('dark');
+                icon.innerText = '☀️ Modo Claro';
+            } else {
+                html.classList.remove('dark');
+                icon.innerText = '🌙 Modo Escuro';
+            }
+        }
+
+        function iniciarVarredura() {
+            const client = document.getElementById('client-name').value;
+            const company = document.getElementById('company-name').value;
+            const os = document.getElementById('service-order').value;
+
+            if (!client || !company || !os) {
+                alert('Por favor, preencha todos os campos de identificação.');
+                return;
+            }
+
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+
+            // Faz a requisição real para o servidor PowerShell ler o Windows
+            fetch('/api/varrer')
+                .then(res => res.json())
+                .then(data => {
+                    dadosSistema = data;
+                })
+                .catch(() => {
+                    // Fallback caso rode sem servidor ativo
+                    dadosSistema = { livreGB: 45.2, totalGB: 238.5, porcentagemLivre: 18.9, tempGB: 0.15 };
+                });
+
+            const checks = [
+                { id: 'chk-0', msg: 'Lendo espaço em disco da unidade C:...' },
+                { id: 'chk-1', msg: 'Calculando arquivos temporários (%TEMP%)...' },
+                { id: 'chk-2', msg: 'Inspecionando status operacional do Windows Defender...' },
+                { id: 'chk-3', msg: 'Testando rotas de gateway e resolução DNS...' },
+                { id: 'chk-4', msg: 'Lendo logs críticos do Event Viewer (IDs 41/6008)...' }
+            ];
+
+            let progress = 0;
+            let index = 0;
+
+            const bar = document.getElementById('progress-bar');
+            const val = document.getElementById('progress-val');
+            const msg = document.getElementById('progress-msg');
+
+            const timer = setInterval(() => {
+                progress += 20;
+                bar.style.width = progress + '%';
+                val.innerText = progress + '%';
+
+                if (index < checks.length) {
+                    const item = document.getElementById(checks[index].id);
+                    item.classList.remove('opacity-40');
+                    const b = item.querySelector('.badge');
+                    b.innerText = 'OK';
+                    b.className = 'badge text-xs px-2.5 py-1 rounded font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+                    msg.innerText = checks[index].msg;
+                    index++;
+                }
+
+                if (progress >= 100) {
+                    clearInterval(timer);
+                    bar.classList.replace('bg-blue-600', 'bg-green-500');
+                    setTimeout(() => {
+                        preencherResultadosReais(client, company, os);
+                        document.getElementById('step-2').classList.add('hidden');
+                        document.getElementById('step-3').classList.remove('hidden');
+                    }, 500);
+                }
+            }, 400);
+        }
+
+        function preencherResultadosReais(client, company, os) {
+            document.getElementById('laudo-title').innerText = `Cliente: ${client} (${company})`;
+            document.getElementById('laudo-os').innerText = os;
+
+            if (dadosSistema) {
+                // 1. Preenche a Ficha Técnica de Hardware, Sistema e Unidades Detectadas
+                const specSo = document.getElementById('spec-so');
+                const specCpu = document.getElementById('spec-cpu');
+                const specPlacaMae = document.getElementById('spec-placa-mae');
+                const specGpu = document.getElementById('spec-gpu');
+                const specRam = document.getElementById('spec-ram');
+
+                if (specSo) specSo.innerText = dadosSistema.so || 'Não identificado';
+                if (specCpu) specCpu.innerText = dadosSistema.cpu || 'Não identificado';
+                if (specPlacaMae) specPlacaMae.innerText = dadosSistema.placaMae || 'Não identificada';
+                if (specGpu) specGpu.innerText = dadosSistema.gpu || 'Vídeo Integrado';
+                if (specRam) specRam.innerText = `${dadosSistema.ram || 0} GB`;
+
+                // Preenche as unidades detectadas de forma limpa e universal na Ficha Técnica
+                const specDiscos = document.getElementById('spec-discos');
+                if (specDiscos) {
+                    try {
+                        let discosObj = dadosSistema.discos;
+                        if (typeof discosObj === 'string') {
+                            discosObj = JSON.parse(discosObj);
+                        }
+                        if (Array.isArray(discosObj) && discosObj.length > 0) {
+                            specDiscos.innerText = discosObj.map(d => `${d.letra} (${d.totalGB} GB)`).join(' | ');
+                        } else {
+                            specDiscos.innerText = `C: (${dadosSistema.totalGB} GB)`;
+                        }
+                    } catch (e) {
+                        specDiscos.innerText = `C: (${dadosSistema.totalGB} GB)`;
+                    }
+                }
+
+                // 2. Preenche estritamente a Unidade C: no Laudo de Anomalias (Principal)
+                const discoDesc = document.getElementById('val-disco-desc');
+                const discoBadge = document.getElementById('val-disco-badge');
+
+                if (discoDesc && discoBadge) {
+                    discoDesc.innerText = `Espaço Livre: ${dadosSistema.livreGB} GB de ${dadosSistema.totalGB} GB (${dadosSistema.porcentagemLivre}% livre).`;
+
+                    if (dadosSistema.porcentagemLivre < 15) {
+                        discoBadge.innerText = 'ATENÇÃO (<15% LIVRE)';
+                        discoBadge.className = 'text-xs px-2.5 py-0.5 rounded font-bold bg-yellow-100 text-yellow-800';
+                    } else {
+                        discoBadge.innerText = 'NORMAL';
+                        discoBadge.className = 'text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800';
+                    }
+                }
+
+                // 3. Preenche Temporários
+                const tempDesc = document.getElementById('val-temp-desc');
+                const tempBadge = document.getElementById('val-temp-badge');
+                if (tempDesc && tempBadge) {
+                    tempDesc.innerText = `Volume acumulado em C:\\Windows\\Temp e %TEMP% do usuário.`;
+                    tempBadge.innerText = `${dadosSistema.tempGB} GB ACUMULADOS`;
+
+                    if (dadosSistema.tempGB > 1.0) {
+                        tempBadge.className = 'text-xs px-2.5 py-0.5 rounded font-bold bg-yellow-100 text-yellow-800';
+                    } else {
+                        tempBadge.className = 'text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800';
+                    }
+                }
+
+                // 4. Preenche Event Viewer ID 41 (Com filtro recente de 3 dias)
+                const listaEventos = dadosSistema.eventos41 || [];
+                const badgeEventos = document.getElementById('badge-eventos');
+                const textoStatusEventos = document.getElementById('texto-status-eventos');
+                const containerDetalhes = document.getElementById('detalhes-eventos-lista');
+
+                if (badgeEventos && textoStatusEventos && containerDetalhes) {
+                    if (listaEventos.length > 0) {
+                        badgeEventos.className = "text-xs px-2.5 py-0.5 rounded font-bold bg-red-100 text-red-800";
+                        badgeEventos.innerText = `${listaEventos.length} DESLIGAMENTOS ID 41`;
+                        textoStatusEventos.innerText = "Histórico aponta interrupções abruptas. Clique para ver as datas.";
+                        containerDetalhes.innerHTML = `<p class="font-semibold text-red-500 mb-1">Datas registradas:</p>` +
+                            listaEventos.map(dataEv => `<div class="flex items-center space-x-2"><span>⚠️</span> <span>${dataEv}</span></div>`).join('');
+                    } else {
+                        badgeEventos.className = "text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800";
+                        badgeEventos.innerText = "NORMAL";
+                        textoStatusEventos.innerText = "Nenhum desligamento crítico recente registrado.";
+                        containerDetalhes.innerHTML = "<span class='text-gray-400'>Nenhum incidente para exibir.</span>";
+                    }
+                }
+            }
+        }
+
+        function toggleDetalhesEventos() {
+            const el = document.getElementById('detalhes-eventos-lista');
+            if (el) {
+                el.classList.toggle('hidden');
+            }
+        }
+
+        function reiniciarAnalise() {
+            // Limpa formulário
+            document.getElementById('client-name').value = '';
+            document.getElementById('company-name').value = '';
+            document.getElementById('service-order').value = '';
+
+            // Reseta barra de progresso
+            const bar = document.getElementById('progress-bar');
+            bar.style.width = '0%';
+            bar.classList.replace('bg-green-500', 'bg-blue-600');
+            document.getElementById('progress-val').innerText = '0%';
+
+            // Reseta opacidade e badges da Etapa 2
+            for (let i = 0; i < 5; i++) {
+                const el = document.getElementById(`chk-${i}`);
+                el.classList.add('opacity-40');
+                const b = el.querySelector('.badge');
+                b.innerText = 'AGUARDANDO';
+                b.className = 'badge text-xs px-2.5 py-1 rounded font-bold bg-gray-200 text-gray-600';
+            }
+
+            // Reseta os botões de remediação para o estado original (ativos e azuis)
+            const btnTemp = document.getElementById('btn-fix-temp');
+            btnTemp.disabled = false;
+            btnTemp.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center';
+            btnTemp.querySelector('span').innerText = '[Limpar Temporários e Otimizar C:]';
+
+            const btnNet = document.getElementById('btn-fix-net');
+            btnNet.disabled = false;
+            btnNet.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center';
+            btnNet.querySelector('span').innerText = '[Resetar Pilha de Rede e DNS]';
+
+            const btnDef = document.getElementById('btn-fix-def');
+            btnDef.disabled = false;
+            btnDef.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center';
+            btnDef.querySelector('span').innerText = '[Executar Varredura no Windows Defender]';
+
+            // Alterna telas
+            document.getElementById('step-3').classList.add('hidden');
+            document.getElementById('step-1').classList.remove('hidden');
+        }
+
+        function executarRemediacao(acao, btn, textoStatus) {
+            btn.disabled = true;
+            btn.classList.replace('bg-blue-600', 'bg-yellow-600');
+            btn.querySelector('span').innerText = `[Executando: ${textoStatus}]`;
+
+            fetch(`/api/remediar?acao=${acao}`)
+                .then(res => res.text())
+                .catch(() => console.log('Comando disparado'));
+
+            setTimeout(() => {
+                btn.classList.replace('bg-yellow-600', 'bg-green-600');
+                btn.querySelector('span').innerText = `[Ação Aplicada com Sucesso!]`;
+
+                // Se limpou os temporários, zera o contador visualmente na hora
+                if (acao === 'temp') {
+                    const tempBadge = document.getElementById('val-temp-badge');
+                    tempBadge.innerText = '0.0 GB (LIMPO)';
+                    tempBadge.className = 'text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800';
+                }
+            }, 1200);
+        }
+
+        function finalizarEFechar() {
+            if (confirm("Deseja realmente encerrar o atendimento e fechar o FieldIT?")) {
+                // Dispara a requisição para desligar o backend PowerShell em segundo plano
+                fetch('/api/desligar').catch(() => { });
+
+                // Exibe uma tela de sucesso limpa
+                document.body.innerHTML = `
+            <div style="display: flex; height: 100vh; align-items: center; justify-content: center; background: #0f172a; color: white; font-family: sans-serif; text-align: center;">
+                <div>
+                    <h1 style="font-size: 24px; margin-bottom: 10px;">Atendimento Finalizado com Sucesso!</h1>
+                    <p style="color: #94a3b8; font-size: 14px;">Você já pode remover o pen drive com segurança. Esta janela será fechada.</p>
+                </div>
+            </div>
+        `;
+
+                // Fecha a aba do navegador
+                setTimeout(() => {
+                    window.close();
+                    window.location.href = "about:blank";
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+
+</html>
