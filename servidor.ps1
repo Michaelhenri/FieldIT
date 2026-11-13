@@ -60,18 +60,19 @@ while ($listener.IsListening) {
         $nomeGpu = $gpu.Name.Trim()
 
         # 3. Cálculo seguro dos arquivos temporários usando .NET Direto
-            $tamanhoTempBytes = 0
-            foreach ($pastaTemp in @($env:TEMP, "$env:SystemRoot\Temp")) {
-                if ($pastaTemp -and [System.IO.Directory]::Exists($pastaTemp)) {
-                    try {
-                        $dirInfo = New-Object System.IO.DirectoryInfo($pastaTemp)
-                        foreach ($file in $dirInfo.GetFiles("*", [System.IO.SearchOption]::AllDirectories)) {
-                            $tamanhoTempBytes += $file.Length
-                        }
-                    } catch {}
+        $tamanhoTempBytes = 0
+        foreach ($pastaTemp in @($env:TEMP, "$env:SystemRoot\Temp")) {
+            if ($pastaTemp -and [System.IO.Directory]::Exists($pastaTemp)) {
+                try {
+                    $dirInfo = New-Object System.IO.DirectoryInfo($pastaTemp)
+                    foreach ($file in $dirInfo.GetFiles("*", [System.IO.SearchOption]::AllDirectories)) {
+                        $tamanhoTempBytes += $file.Length
+                    }
                 }
+                catch {}
             }
-            $tamanhoTempGB = [math]::Round($tamanhoTempBytes / 1GB, 2)
+        }
+        $tamanhoTempGB = [math]::Round($tamanhoTempBytes / 1GB, 2)
 
         # 4. Eventos Críticos do Event Viewer (ID 41) - Com filtro de 3 dias
         $dataLimite = (Get-Date).AddDays(-3)
@@ -85,8 +86,89 @@ while ($listener.IsListening) {
         }
         $eventosJsonArray = "[" + ($listaEventosJson -join ",") + "]"
 
+        # 5. VARREDURA E DIAGNÓSTICO DE REDE
+        $anomaliasRede = @()
+        $listaAdaptaresJson = @()
+        $adapters = Get-NetAdapter -ErrorAction SilentlyContinue
+
+        foreach ($adapter in $adapters) {
+            $nome = $adapter.Name
+            $status = $adapter.Status
+            $velocidade = if ($adapter.LinkSpeed) { $adapter.LinkSpeed } else { "N/A" }
+    
+            $ipObj = Get-NetIPAddress -InterfaceAlias $nome -AddressFamily IPv4 -ErrorAction SilentlyContinue | Select-Object -First 1
+            $ip = if ($ipObj) { $ipObj.IPAddress } else { "Sem IP" }
+    
+            if ($ip -like "169.254.*") {
+                $anomaliasRede += "`"IP Inválido (APIPA: $ip) no adaptador $nome (Falha DHCP)`""
+            }
+    
+            if ($status -eq "Up" -and $velocidade -eq "10 Mbps") {
+                $anomaliasRede += "`"Velocidade do cabo limitada a 10 Mbps em $nome (Cabo/Porta danificada)`""
+            }
+    
+            $listaAdaptaresJson += "{`"nome`": `"$nome`", `"status`": `"$status`", `"ip`": `"$ip`", `"velocidade`": `"$velocidade`"}"
+        }
+        $adaptersJsonArray = "[" + ($listaAdaptaresJson -join ",") + "]"
+
+        # Identificar Adaptador Cabeado Principal Ativo
+        $caboAtivo = $adapters | Where-Object { $_.Status -eq 'Up' -and ($_.InterfaceDescription -match 'Ethernet|USB|Realtek|Gigabit|Asix|LAN') } | Select-Object -First 1
+
+        $caboStatus = "Desconectado"
+        if ($caboAtivo) {
+            $caboStatus = "$($caboAtivo.Name) - $($caboAtivo.LinkSpeed)"
+        }
+
+        # 5.1 Teste Wi-Fi (Se existir)
+        $ssid = "N/A"
+        $sinalWifi = "N/A"
+        $wlanOutput = netsh wlan show interfaces | Out-String
+        if ($wlanOutput -match 'SSID\s*:\s*([^\r\n]+)') {
+            $ssid = $matches[1].Trim()
+        }
+        if ($wlanOutput -match '(?:Sinal|Signal)\s*:\s*(\d+)%') {
+            $sinalWifi = $matches[1].Trim()
+            if ([int]$sinalWifi -lt 45 -and $ssid -ne "N/A") {
+                $anomaliasRede += "`"Sinal Wi-Fi fraco ($sinalWifi%) na rede '$ssid'`""
+            }
+        }
+
+        # 5.2 Teste de Conectividade e Latência
+        $gateway = (Get-NetRoute -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue | Select-Object -First 1).NextHop
+        $latenciaMs = -1
+
+        if ($gateway) {
+            $pingGw = Test-Connection -ComputerName $gateway -Count 1 -Quiet -ErrorAction SilentlyContinue
+            if (-not $pingGw) {
+                $anomaliasRede += "`"Sem comunicação com o Roteador/Gateway ($gateway)`""
+            }
+        }
+        else {
+            $anomaliasRede += "`"Nenhum Gateway Padrão configurado`""
+        }
+
+        $pingExt = Test-Connection -ComputerName "8.8.8.8" -Count 2 -ErrorAction SilentlyContinue
+        if ($pingExt) {
+            $latenciaMs = [math]::Round(($pingExt | Measure-Object -Property ResponseTime -Average).Average)
+            if ($latenciaMs -gt 150) {
+                $anomaliasRede += "`"Latência de rede muito alta ($latenciaMs ms)`""
+            }
+        }
+        else {
+            $anomaliasRede += "`"Sem acesso à Internet (Ping 8.8.8.8 falhou)`""
+        }
+
+        # 5.3 Teste DNS
+        try {
+            [System.Net.Dns]::GetHostAddresses("google.com") | Out-Null
+        }
+        catch {
+            $anomaliasRede += "`"Falha de Resolução de Nomes (DNS não responde)`""
+        }
+        $anomaliasRedeJson = "[" + ($anomaliasRede -join ",") + "]"
+
         # Retorna o JSON unificado
-        $json = "{`"so`": `"$sistemaOperacional`", `"ram`": $ramTotalGB, `"cpu`": `"$nomeCpu`", `"placaMae`": `"$nomePlacaMae`", `"gpu`": `"$nomeGpu`", `"livreGB`": $livreRealGB_C, `"totalGB`": $totalGB_C, `"porcentagemLivre`": $porcentagemLivre_C, `"discos`": $discosJsonArray, `"tempGB`": $tamanhoTempGB, `"eventos41`": $eventosJsonArray}"
+        $json = "{`"so`": `"$sistemaOperacional`", `"ram`": $ramTotalGB, `"cpu`": `"$nomeCpu`", `"placaMae`": `"$nomePlacaMae`", `"gpu`": `"$nomeGpu`", `"livreGB`": $livreRealGB_C, `"totalGB`": $totalGB_C, `"porcentagemLivre`": $porcentagemLivre_C, `"discos`": $discosJsonArray, `"tempGB`": $tamanhoTempGB, `"eventos41`": $eventosJsonArray, `"redeAdaptores`": $adaptersJsonArray, `"wifiSSID`": `"$ssid`", `"wifiSinal`": `"$sinalWifi`", `"latencia`": $latenciaMs, `"anomaliasRede`": $anomaliasRedeJson, `"caboStatus`": `"$caboStatus`"}"
             
         $buffer = [System.Text.Encoding]::UTF8.GetBytes($json)
         $response.ContentType = "application/json"
@@ -100,9 +182,27 @@ while ($listener.IsListening) {
             Remove-Item -Path "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
             Remove-Item -Path "C:\Windows\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         }
-        elseif ($acao -eq "net") {
+        # 2. Reset Completo de Rede (Pilha, IP, DNS, Winsock e Adaptadores)
+        elseif ($acao -eq "net_full") {
+            ipconfig /release | Out-Null
+            netsh winsock reset | Out-Null
+            netsh int ip reset | Out-Null
             ipconfig /flushdns | Out-Null
+            ipconfig /renew | Out-Null
             Restart-NetAdapter -Name "*" -Confirm:$false -ErrorAction SilentlyContinue
+        }
+
+        # 2.1 Reset de Wi-Fi e Serviços de Conexão Sem Fio
+        elseif ($acao -eq "net_wifi") {
+            Restart-Service -Name "WlanSvc", "dhcp", "dnscache" -Force -ErrorAction SilentlyContinue
+            Restart-NetAdapter -Name "*Wi-Fi*", "*Wireless*" -Confirm:$false -ErrorAction SilentlyContinue
+        }
+
+        # 2.2 Correção de Economia de Energia (Evita desconexões aleatórias)
+        elseif ($acao -eq "net_power") {
+            Get-CimInstance -ClassName MSPower_DeviceEnable -Namespace root\wmi -ErrorAction SilentlyContinue | 
+            Where-Object { $_.InstanceName -match "Network|Ethernet|Wi-Fi|Wireless" } | 
+            Set-CimInstance -Property @{ Enable = $false } -ErrorAction SilentlyContinue
         }
         elseif ($acao -eq "defender") {
             Start-MpScan -ScanType QuickScan -ErrorAction SilentlyContinue

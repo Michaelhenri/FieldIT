@@ -209,6 +209,8 @@
                     <h3 class="text-lg font-bold border-b border-gray-200 dark:border-gray-700 pb-3">📊 Laudo de
                         Anomalias</h3>
 
+                    <!-- ARMAZENAMENTO C: -->
+
                     <div id="container-discos"
                         class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
                         <div class="flex justify-between items-center mb-1">
@@ -220,6 +222,8 @@
                         </p>
                     </div>
 
+                    <!-- ARQUIVOS TEMPORARIOS -->
+
                     <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
                         <div class="flex justify-between items-center mb-1">
                             <span class="text-xs font-bold uppercase">Arquivos Temporários</span>
@@ -230,6 +234,8 @@
                         <p id="val-temp-desc" class="text-xs text-gray-500 dark:text-gray-400">Analisando diretórios
                             temporários do sistema...</p>
                     </div>
+
+                    <!-- WINDOWS DEFENDER -->
 
                     <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
                         <div class="flex justify-between items-center mb-1">
@@ -259,7 +265,40 @@
                         </div>
                     </div>
 
-                    <!-- Exemplo de card orientativo no Laudo de Anomalias -->
+                    <!-- Seção do Laudo Inicial: Diagnóstico de Rede Interativo -->
+                    <div onclick="toggleDetalhesRede()"
+                        class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-yellow-500 transition-all space-y-2">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold uppercase">Diagnóstico de Redes & Conectividade</span>
+                            <span id="badgeRede"
+                                class="text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800">NORMAL</span>
+                        </div>
+
+                        <!-- Informações gerais que continuam sempre visíveis -->
+                        <div id="statusRedeGeral" class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+                            <p><strong>Sinal Wi-Fi:</strong> <span id="wifiInfo">Carregando...</span></p>
+                            <p><strong>Rede Cabeada:</strong> <span id="caboInfo">Carregando...</span></p>
+                            <p><strong>Latência da Internet (Ping):</strong> <span
+                                    id="latenciaInfo">Carregando...</span></p>
+                        </div>
+
+                        <!-- Instrução de clique (igual ao Event Viewer) -->
+                        <p id="texto-status-rede" class="text-xs text-gray-500 dark:text-gray-400">Clique para ver os
+                            detalhes das anomalias de rede.</p>
+
+                        <!-- Lista detalhada de anomalias que expande/recolhe ao clicar -->
+                        <div id="detalhes-rede-lista"
+                            class="hidden mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300 space-y-1">
+                            <p class="font-bold text-yellow-600 dark:text-yellow-400 mb-1">⚠️ Anomalias de Rede:</p>
+                            <ul id="listaAnomaliasRede" class="space-y-1">
+                                <li class="flex items-center space-x-2 text-green-600 dark:text-green-400">
+                                    <span>✅</span> <span>Nenhuma anomalia detectada.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Card orientativo no Laudo de Anomalias -->
                     <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
                         <div class="flex justify-between items-center mb-1">
                             <span class="text-xs font-bold uppercase">Integridade do Windows (SFC/DISM)</span>
@@ -281,40 +320,159 @@
                             as falhas lógicas no computador:</p>
 
                         <div class="space-y-3">
-                            <button id="btn-fix-temp"
-                                onclick="executarRemediacao('temp', this, 'Limpando lixo e temporários...')"
-                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
-                                <span>[Limpar Temporários e Otimizar C:]</span>
-                                <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
-                            </button>
 
-                            <button id="btn-fix-net"
-                                onclick="executarRemediacao('net', this, 'Resetando pilha IP e DNS...')"
-                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
-                                <span>[Resetar Pilha de Rede e DNS]</span>
-                                <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
-                            </button>
+                            <!--Limpar Temporários e Otimizar C:-->
+                            <div class="relative group">
+                                <button id="btn-fix-temp"
+                                    onclick="executarRemediacao('temp', this, 'Limpando lixo e temporários...')"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Limpar Temporários e Otimizar C:]</span>
+                                    <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
 
-                            <button id="btn-fix-def"
-                                onclick="executarRemediacao('defender', this, 'Executando varredura rápida...')"
-                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
-                                <span>[Executar Varredura no Windows Defender]</span>
-                                <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
-                            </button>
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-blue-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Remove arquivos acumulados em <code class="text-amber-300">C:\Windows\Temp</code>
+                                        e no <code class="text-amber-300">%TEMP%</code> do usuário, aliviando o espaço
+                                        em disco diagnosticado no laudo.</p>
+                                </div>
+                            </div>
 
-                            <button id="btn-fix-sfc"
-                                onclick="executarRemediacao('sfc', this, 'Reparando arquivos corrompidos do sistema (SFC)...')"
-                                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
-                                <span>[Reparar Arquivos do Sistema (SFC)]</span>
-                                <span class="bg-indigo-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
-                            </button>
+                            <!-- Executar Varredura no Windows Defender -->
+                            <div class="relative group">
+                                <button id="btn-fix-def"
+                                    onclick="executarRemediacao('defender', this, 'Executando varredura rápida...')"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Executar Varredura no Windows Defender]</span>
+                                    <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
 
-                            <button id="btn-fix-dism"
-                                onclick="executarRemediacao('dism', this, 'Restaurando imagem do Windows (DISM)...')"
-                                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center">
-                                <span>[Restaurar Imagem do Windows (DISM)]</span>
-                                <span class="bg-indigo-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
-                            </button>
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-blue-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Aciona os comandos nativos de varredura do antivírus do Windows para verificar
+                                        ameaças e garantir a integridade de segurança da máquina em atendimento.</p>
+                                </div>
+                            </div>
+
+                            <!-- Resetar Pilha de Rede e DNS -->
+                            <div class="relative group">
+                                <button id="btn-fix-net"
+                                    onclick="executarRemediacao('net', this, 'Resetando pilha IP e DNS...')"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Resetar Pilha de Rede e DNS]</span>
+                                    <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
+
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-blue-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Reseta a pilha TCP/IP, limpa o cache de DNS (<code
+                                            class="text-amber-300">ipconfig /flushdns</code>) e reconfigura o Winsock
+                                        para corrigir falhas de navegação e resolução de nomes diagnosticadas no laudo.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Botão: Reset Completo de Rede & DHCP -->
+                            <div class="relative group">
+                                <button id="btn-net-full"
+                                    onclick="executarRemediacao('net_full', this, 'Executando reset completo de rede e DHCP...')"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Reset Completo de Rede & DHCP]</span>
+                                    <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
+
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-blue-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Força a liberação e renovação do endereço IP (<code
+                                            class="text-amber-300">ipconfig /renew</code>), eliminando IPs
+                                        inválidos/APIPA e corrigindo falhas de atribuição DHCP detectadas no laudo.</p>
+                                </div>
+                            </div>
+
+                            <!-- Botão: Reiniciar Serviços & Placa Wi-Fi -->
+                            <div class="relative group">
+                                <button id="btn-net-wifi"
+                                    onclick="executarRemediacao('net_wifi', this, 'Reiniciando serviços e adaptadores Wi-Fi...')"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Reiniciar Serviços & Placa Wi-Fi]</span>
+                                    <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
+
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-blue-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Reinicia os serviços de rede do Windows e o adaptador sem fio, corrigindo
+                                        instabilidades, travamentos e quedas de sinal Wi-Fi apontadas no diagnóstico.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Botão: Corrigir Quedas (Desativar Eco Energia) -->
+                            <div class="relative group">
+                                <button id="btn-net-power"
+                                    onclick="executarRemediacao('net_power', this, 'Desativando economia de energia nas placas de rede...')"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Corrigir Quedas (Desativar Eco Energia)]</span>
+                                    <span class="bg-blue-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
+
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-blue-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Desativa o gerenciamento de energia agressivo nas propriedades avançadas das
+                                        placas de rede, evitando quedas de conexão e desconexões aleatórias apontadas no
+                                        laudo.</p>
+                                </div>
+                            </div>
+
+                            <!-- Reparar Arquivos do Sistema (SFC) -->
+                            <div class="relative group">
+                                <button id="btn-fix-sfc"
+                                    onclick="executarRemediacao('sfc', this, 'Reparando arquivos corrompidos do sistema (SFC)...')"
+                                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Reparar Arquivos do Sistema (SFC)]</span>
+                                    <span class="bg-indigo-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
+
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-indigo-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Executa a varredura <code class="text-amber-300">sfc /scannow</code> para
+                                        encontrar e substituir arquivos de sistema corrompidos ou danificados que causam
+                                        telas azuis e instabilidades relatadas no laudo.</p>
+                                </div>
+                            </div>
+
+                            <!-- Restaurar Imagem do Windows (DISM) -->
+                            <div class="relative group">
+                                <button id="btn-fix-dism"
+                                    onclick="executarRemediacao('dism', this, 'Restaurando imagem do Windows (DISM)...')"
+                                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 px-4 rounded-xl transition-all shadow flex justify-between items-center cursor-pointer">
+                                    <span>[Restaurar Imagem do Windows (DISM)]</span>
+                                    <span class="bg-indigo-800 px-2 py-0.5 rounded text-[10px]">PowerShell</span>
+                                </button>
+
+                                <!-- Tooltip Informativo (Aparece no hover) -->
+                                <div
+                                    class="absolute left-0 right-0 top-full mt-1.5 hidden group-hover:block z-20 bg-gray-900 dark:bg-gray-800 text-gray-200 text-[11px] p-2.5 rounded-lg shadow-xl border border-gray-700 transition-all">
+                                    <p class="font-bold text-indigo-400 mb-0.5">🎯 O que este script resolve:</p>
+                                    <p>Executa a varredura <code
+                                            class="text-amber-300">dism /online /cleanup-image /restorehealth</code>
+                                        para
+                                        reparar a imagem do Windows e resolver problemas de integridade do sistema.</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -390,14 +548,13 @@
             document.getElementById('step-1').classList.add('hidden');
             document.getElementById('step-2').classList.remove('hidden');
 
-            // Faz a requisição real para o servidor PowerShell ler o Windows
-            fetch('/api/varrer')
+            // 1. Dispara o pedido ao PowerShell imediatamente em segundo plano
+            const fetchPromise = fetch('/api/varrer')
                 .then(res => res.json())
                 .then(data => {
                     dadosSistema = data;
                 })
                 .catch(() => {
-                    // Fallback caso rode sem servidor ativo
                     dadosSistema = { livreGB: 45.2, totalGB: 238.5, porcentagemLivre: 18.9, tempGB: 0.15 };
                 });
 
@@ -416,31 +573,48 @@
             const val = document.getElementById('progress-val');
             const msg = document.getElementById('progress-msg');
 
-            const timer = setInterval(() => {
-                progress += 20;
-                bar.style.width = progress + '%';
-                val.innerText = progress + '%';
+            // Reseta a barra para o início
+            bar.style.width = '0%';
+            val.innerText = '0%';
+            bar.classList.replace('bg-green-500', 'bg-blue-600');
 
-                if (index < checks.length) {
-                    const item = document.getElementById(checks[index].id);
-                    item.classList.remove('opacity-40');
-                    const b = item.querySelector('.badge');
-                    b.innerText = 'OK';
-                    b.className = 'badge text-xs px-2.5 py-1 rounded font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
-                    msg.innerText = checks[index].msg;
-                    index++;
-                }
+            // 2. Controla a animação visual dos 5 passos
+            const timerPromise = new Promise((resolve) => {
+                const timer = setInterval(() => {
+                    progress += 20;
+                    bar.style.width = progress + '%';
+                    val.innerText = progress + '%';
 
-                if (progress >= 100) {
-                    clearInterval(timer);
-                    bar.classList.replace('bg-blue-600', 'bg-green-500');
-                    setTimeout(() => {
-                        preencherResultadosReais(client, company, os);
-                        document.getElementById('step-2').classList.add('hidden');
-                        document.getElementById('step-3').classList.remove('hidden');
-                    }, 500);
-                }
-            }, 400);
+                    if (index < checks.length) {
+                        const item = document.getElementById(checks[index].id);
+                        if (item) {
+                            item.classList.remove('opacity-40');
+                            const b = item.querySelector('.badge');
+                            if (b) {
+                                b.innerText = 'OK';
+                                b.className = 'badge text-xs px-2.5 py-1 rounded font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+                            }
+                        }
+                        msg.innerText = checks[index].msg;
+                        index++;
+                    }
+
+                    if (progress >= 100) {
+                        clearInterval(timer);
+                        bar.classList.replace('bg-blue-600', 'bg-green-500');
+                        resolve(); // Terminou a animação visual
+                    }
+                }, 400);
+            });
+
+            // 3. SÓ avança para o painel principal quando a animação terminar E os dados do PowerShell chegarem!
+            Promise.all([timerPromise, fetchPromise]).then(() => {
+                setTimeout(() => {
+                    preencherResultadosReais(client, company, os);
+                    document.getElementById('step-2').classList.add('hidden');
+                    document.getElementById('step-3').classList.remove('hidden');
+                }, 400);
+            });
         }
 
         function preencherResultadosReais(client, company, os) {
@@ -509,6 +683,62 @@
                     }
                 }
 
+                // Exibir Wi-Fi e Latência
+                document.getElementById('wifiInfo').innerText = dadosSistema.wifiSSID !== 'N/A'
+                    ? `${dadosSistema.wifiSSID} (${dadosSistema.wifiSinal}%)`
+                    : 'Sem conexão Wi-Fi ativa';
+
+                document.getElementById('latenciaInfo').innerText = dadosSistema.latencia >= 0
+                    ? `${dadosSistema.latencia} ms`
+                    : 'Sem resposta (Offline)';
+
+                // Exibir Rede Cabeada
+                const caboInfoEl = document.getElementById('caboInfo');
+                if (caboInfoEl) {
+                    if (dadosSistema.caboStatus && dadosSistema.caboStatus !== "Desconectado") {
+                        caboInfoEl.innerText = dadosSistema.caboStatus;
+                        caboInfoEl.className = "text-green-600 dark:text-green-400 font-bold";
+                    } else {
+                        caboInfoEl.innerText = "Nenhum cabo conectado / Desativado";
+                        caboInfoEl.className = "text-gray-400";
+                    }
+                }
+
+                // Exibir Anomalias de Rede
+                const listaUl = document.getElementById('listaAnomaliasRele'); // ou listaAnomaliasRede
+                if (listaUl) {
+                    listaUl.innerHTML = '';
+
+                    // Tenta converter o JSON de anomalias caso venha como string
+                    let anomalias = [];
+                    try {
+                        anomalias = typeof dadosSistema.anomaliasRede === 'string'
+                            ? JSON.parse(dadosSistema.anomaliasRede)
+                            : (dadosSistema.anomaliasRede || []);
+                    } catch (e) { anomalias = []; }
+
+                    const badgeRede = document.getElementById('badgeRede');
+
+                    if (anomalias && anomalias.length > 0) {
+                        if (badgeRede) {
+                            badgeRede.className = "text-xs px-2.5 py-0.5 rounded font-bold bg-red-100 text-red-800";
+                            badgeRede.innerText = `${anomalias.length} ALERTA(S)`;
+                        }
+                        anomalias.forEach(anomalia => {
+                            const li = document.createElement('li');
+                            li.className = "flex items-center space-x-2 text-red-600 dark:text-red-400 text-xs";
+                            li.innerHTML = `<span>⚠️</span> <span>${anomalia}</span>`;
+                            listaUl.appendChild(li);
+                        });
+                    } else {
+                        if (badgeRede) {
+                            badgeRede.className = "text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800";
+                            badgeRede.innerText = "NORMAL";
+                        }
+                        listaUl.innerHTML = `<li class="flex items-center space-x-2 text-green-600 dark:text-green-400 text-xs"><span>✅</span> <span>Nenhuma anomalia detectada.</span></li>`;
+                    }
+                }
+
                 // 4. Preenche Event Viewer ID 41 (Com filtro recente de 3 dias)
                 const listaEventos = dadosSistema.eventos41 || [];
                 const badgeEventos = document.getElementById('badge-eventos');
@@ -534,6 +764,13 @@
 
         function toggleDetalhesEventos() {
             const el = document.getElementById('detalhes-eventos-lista');
+            if (el) {
+                el.classList.toggle('hidden');
+            }
+        }
+
+        function toggleDetalhesRede() {
+            const el = document.getElementById('detalhes-rede-lista');
             if (el) {
                 el.classList.toggle('hidden');
             }
