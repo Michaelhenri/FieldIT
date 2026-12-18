@@ -549,10 +549,14 @@
             document.getElementById('step-2').classList.remove('hidden');
 
             // 1. Dispara o pedido ao PowerShell imediatamente em segundo plano.
-            // A coleta é uma chamada única (/api/varrer retorna tudo de uma vez),
-            // então não há etapas intermediárias reais para animar: os itens só
-            // são marcados quando a resposta chega e cada dado é conferido.
+            // A coleta é uma chamada única (/api/varrer retorna tudo de uma vez);
+            // a animação abaixo é apenas visual, para a espera não parecer travada.
+            // A troca de etapa só acontece quando os dados reais chegarem, forem
+            // conferidos item a item e a ficha técnica estiver preenchida.
             let varreduraFalhou = false;
+            let coletaTerminou = false;
+            let animacaoTerminou = false;
+            let varreduraConcluida = false;
             const fetchPromise = fetch('/api/varrer')
                 .then(res => {
                     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -580,49 +584,71 @@
             const val = document.getElementById('progress-val');
             const msg = document.getElementById('progress-msg');
 
-            // Enquanto a resposta não chega: barra em 0% pulsando e itens em
-            // COLETANDO, sem fingir avanço nem marcar OK antes da hora.
-            bar.style.width = '0%';
-            val.innerText = '0%';
-            bar.classList.remove('bg-green-500', 'bg-red-500');
-            bar.classList.add('bg-blue-600', 'animate-pulse');
-            msg.innerText = 'Coletando dados reais do sistema...';
-            checks.forEach(check => {
+            const classesOk = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+            const classesErro = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+            const classesColetando = 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+            function marcarItem(check, texto, classes) {
                 const item = document.getElementById(check.id);
                 if (!item) return;
                 item.classList.remove('opacity-40');
                 const badge = item.querySelector('.badge');
                 if (badge) {
-                    badge.innerText = 'COLETANDO';
-                    badge.className = 'badge text-xs px-2.5 py-1 rounded font-bold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+                    badge.innerText = texto;
+                    badge.className = 'badge text-xs px-2.5 py-1 rounded font-bold ' + classes;
                 }
-            });
+            }
 
-            // 2. Só quando a coleta real termina (sucesso ou falha tratada) cada
-            // item é marcado conforme o dado retornado, a barra avança por item
-            // concluído e a ficha técnica é preenchida antes da troca de etapa.
-            fetchPromise.then(() => {
+            // Estado inicial: barra zerada (sem transição no reset) e itens coletando.
+            bar.style.transition = 'none';
+            bar.style.width = '0%';
+            val.innerText = '0%';
+            void bar.offsetWidth;
+            bar.style.transition = 'width 800ms ease';
+            bar.classList.remove('bg-green-500', 'bg-red-500', 'animate-pulse');
+            bar.classList.add('bg-blue-600');
+            msg.innerText = 'Coletando dados reais do sistema...';
+            checks.forEach(check => marcarItem(check, 'COLETANDO', classesColetando));
+
+            // 2. Animação visual: um item a cada 800ms (total de ~4s), com a barra
+            // enchendo suavemente. Ela nunca chega a 100% sozinha: segura em 95%
+            // pulsando até os dados reais chegarem.
+            let itemAtual = 0;
+            const timerAnimacao = setInterval(() => {
+                const check = checks[itemAtual];
+                marcarItem(check, 'OK', classesOk);
+                msg.innerText = check.msg;
+                itemAtual++;
+                const progress = Math.min(itemAtual * 20, 95);
+                bar.style.width = progress + '%';
+                val.innerText = progress + '%';
+                if (itemAtual >= checks.length) {
+                    clearInterval(timerAnimacao);
+                    animacaoTerminou = true;
+                    if (!coletaTerminou) {
+                        bar.classList.add('animate-pulse');
+                        msg.innerText = 'Aguardando retorno dos dados do sistema...';
+                    }
+                    tentarConcluirVarredura();
+                }
+            }, 800);
+
+            // 3. Conclusão real: só roda com a coleta terminada E a animação
+            // completa (em falha, a animação é interrompida e conclui na hora).
+            // Aqui cada item é conferido contra o dado real, corrigindo qualquer
+            // marcação visual feita antes da resposta chegar.
+            function tentarConcluirVarredura() {
+                if (varreduraConcluida || !coletaTerminou || !animacaoTerminou) return;
+                varreduraConcluida = true;
+                clearInterval(timerAnimacao);
                 bar.classList.remove('animate-pulse');
-                let concluidos = 0;
+
                 checks.forEach(check => {
                     const ok = !varreduraFalhou && !!dadosSistema && check.temDados(dadosSistema);
-                    concluidos++;
-                    const progress = concluidos * 20;
-                    bar.style.width = progress + '%';
-                    val.innerText = progress + '%';
-                    msg.innerText = check.msg;
-                    const item = document.getElementById(check.id);
-                    if (!item) return;
-                    item.classList.remove('opacity-40');
-                    const badge = item.querySelector('.badge');
-                    if (badge) {
-                        badge.innerText = ok ? 'OK' : 'SEM DADOS';
-                        badge.className = 'badge text-xs px-2.5 py-1 rounded font-bold ' + (ok
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                            : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200');
-                    }
+                    marcarItem(check, ok ? 'OK' : 'SEM DADOS', ok ? classesOk : classesErro);
                 });
 
+                bar.style.width = '100%';
+                val.innerText = '100%';
                 bar.classList.remove('bg-blue-600');
                 bar.classList.add(varreduraFalhou ? 'bg-red-500' : 'bg-green-500');
                 msg.innerText = varreduraFalhou
@@ -636,6 +662,15 @@
                     document.getElementById('step-2').classList.add('hidden');
                     document.getElementById('step-3').classList.remove('hidden');
                 }, 400);
+            }
+
+            fetchPromise.then(() => {
+                coletaTerminou = true;
+                if (varreduraFalhou) {
+                    // Falha não espera a animação inteira: conclui imediatamente.
+                    animacaoTerminou = true;
+                }
+                tentarConcluirVarredura();
             });
         }
 
