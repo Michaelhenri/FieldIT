@@ -1,6 +1,29 @@
 <!DOCTYPE html>
+<!-- ============================================================
+     FieldIT - ÍNDICE DO ARQUIVO (use Ctrl+F pelo nome da seção)
+     SEÇÃO 1: HEAD E CONFIGURAÇÃO (título, Tailwind, tema)
+     SEÇÃO 2: CSS DE IMPRESSÃO / PDF (@media print)
+     SEÇÃO 3: CABEÇALHO DO SITE (logo e Modo Claro/Escuro)
+     SEÇÃO 4: ETAPA 1 - IDENTIFICAÇÃO (cliente, empresa, OS)
+     SEÇÃO 5: ETAPA 2 - VARREDURA (tela de progresso)
+     SEÇÃO 6: ETAPA 3 - CABEÇALHO DO RELATÓRIO E FICHA TÉCNICA
+     SEÇÃO 7: LAUDO DE ANOMALIAS (cards de diagnóstico)
+     SEÇÃO 8: CENTRAL DE REMEDIAÇÃO (botões PowerShell)
+     SEÇÃO 9: FECHAMENTO DO CHAMADO (relatório final)
+     SEÇÃO 10: FOOTER (rodapé com autor e LinkedIn)
+     SEÇÃO 11: JAVASCRIPT - TEMA CLARO/ESCURO
+     SEÇÃO 12: JAVASCRIPT - VARREDURA (coleta /api/varrer)
+     SEÇÃO 13: JAVASCRIPT - PREENCHIMENTO DE RESULTADOS E LAUDO
+     SEÇÃO 14: JAVASCRIPT - EXPANDIR DETALHES (Event Viewer e Rede)
+     SEÇÃO 15: JAVASCRIPT - NOVA ANÁLISE
+     SEÇÃO 16: JAVASCRIPT - REMEDIAÇÕES (scripts PowerShell)
+     SEÇÃO 17: JAVASCRIPT - FINALIZAR E FECHAR SISTEMA
+     ============================================================ -->
 <html lang="pt-BR" class="dark">
 
+<!-- ============================================================
+     SEÇÃO 1: HEAD E CONFIGURAÇÃO (título, Tailwind, tema)
+     ============================================================ -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,6 +41,11 @@
             }
         }
     </script>
+    <!-- ============================================================
+     SEÇÃO 2: CSS DE IMPRESSÃO / PDF (@media print)
+     Controla o que sai no relatório: sem Central de Remediação,
+     sem botões, sem footer; laudo em largura total.
+     ============================================================ -->
     <style>
         @media print {
             body {
@@ -47,6 +75,9 @@
 <body
     class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen flex flex-col justify-between transition-colors duration-300">
 
+    <!-- ============================================================
+         SEÇÃO 3: CABEÇALHO DO SITE (logo e Modo Claro/Escuro)
+         ============================================================ -->
     <!-- CABEÇALHO PRINCIPAL -->
     <header
         class="bg-white dark:bg-gray-800 shadow-md px-6 py-4 flex justify-between items-center no-print border-b border-gray-200 dark:border-gray-700">
@@ -74,6 +105,10 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="max-w-5xl w-full mx-auto p-6 flex-grow">
 
+        <!-- ============================================================
+             SEÇÃO 4: ETAPA 1 - IDENTIFICAÇÃO (cliente, empresa, OS)
+             Textos dos campos e do botão de iniciar ficam aqui.
+             ============================================================ -->
         <!-- ETAPA 1: IDENTIFICAÇÃO -->
         <div id="step-1"
             class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
@@ -117,6 +152,10 @@
             </div>
         </div>
 
+        <!-- ============================================================
+             SEÇÃO 5: ETAPA 2 - VARREDURA (tela de progresso)
+             Barra, percentual e os 5 itens do scan (chk-0 a chk-4).
+             ============================================================ -->
         <!-- ETAPA 2: PROGRESSO -->
         <div id="step-2"
             class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
@@ -168,6 +207,10 @@
             </div>
         </div>
 
+        <!-- ============================================================
+             SEÇÃO 6: ETAPA 3 - CABEÇALHO DO RELATÓRIO E FICHA TÉCNICA
+             Cliente/empresa/OS, botões de relatório e specs do PC.
+             ============================================================ -->
         <!-- ETAPA 3: DASHBOARD FINAL E REMEDIAÇÃO -->
         <div id="step-3" class="hidden space-y-6">
 
@@ -212,6 +255,10 @@
                 </div>
             </div>
 
+            <!-- ============================================================
+             SEÇÃO 7: LAUDO DE ANOMALIAS (cards de diagnóstico)
+             Disco, temporários, Defender, rede, Event Viewer e uptime.
+             ============================================================ -->
             <!-- Grade Central -->
             <div class="print-full grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -322,6 +369,10 @@
                     </div>
                 </div>
 
+                <!-- ============================================================
+                 SEÇÃO 8: CENTRAL DE REMEDIAÇÃO (botões PowerShell)
+                 Ferramenta do técnico: não sai no PDF (no-print).
+                 ============================================================ -->
                 <!-- Coluna 2: Central de Remediação -->
                 <div
                     class="no-print bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700 flex flex-col justify-between space-y-4">
@@ -503,6 +554,10 @@
             <div
                 class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700 flex justify-between items-center no-print">
                 <div>
+                    <!-- ============================================================
+                     SEÇÃO 9: FECHAMENTO DO CHAMADO (relatório final)
+                     Botões de emitir relatório final e finalizar.
+                     ============================================================ -->
                     <h4 class="font-bold text-sm">Fechamento do Chamado</h4>
                     <p class="text-xs text-gray-500">Gere o laudo atestando o estado final pós-remediações.</p>
                 </div>
@@ -525,15 +580,24 @@
 
     </main>
 
+    <!-- ============================================================
+         SEÇÃO 10: FOOTER (rodapé com autor e LinkedIn)
+         Para trocar o texto do rodapé, edite a linha abaixo.
+         ============================================================ -->
     <footer
         class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-4 text-center text-xs text-gray-500 no-print">
         Field IT &bull; Suporte Técnico Profissional &bull; Windows &bull; 100% Offline &bull; &copy; 2026 Michael Henrique &bull; <a href="https://www.linkedin.com/in/michaelhenriquedev" target="_blank" rel="noopener noreferrer" class="underline hover:text-blue-600 dark:hover:text-blue-400">linkedin.com/in/michaelhenriquedev</a>
     </footer>
 
     <script>
+        // ============================================================
+        // SEÇÃO 11: JAVASCRIPT - TEMA CLARO/ESCURO
+        // dadosSistema guarda o retorno da varredura (/api/varrer).
+        // ============================================================
         let dadosSistema = null;
         let isDark = true;
 
+        // Alterna entre modo claro e escuro (botão do cabeçalho).
         function toggleTheme() {
             isDark = !isDark;
             const html = document.documentElement;
@@ -547,6 +611,11 @@
             }
         }
 
+        // ============================================================
+        // SEÇÃO 12: JAVASCRIPT - VARREDURA (coleta /api/varrer)
+        // Animação visual dos 5 itens; só avança com dados reais.
+        // ============================================================
+        // Valida a identificação, mostra a etapa 2 e coleta os dados.
         function iniciarVarredura() {
             const client = document.getElementById('client-name').value;
             const company = document.getElementById('company-name').value;
@@ -686,6 +755,11 @@
             });
         }
 
+        // ============================================================
+        // SEÇÃO 13: JAVASCRIPT - PREENCHIMENTO DE RESULTADOS E LAUDO
+        // Ficha técnica, selos e textos de cada card de anomalia.
+        // ============================================================
+        // Preenche a etapa 3 com os dados coletados na varredura.
         function preencherResultadosReais(client, company, os) {
             document.getElementById('laudo-title').innerText = `Cliente: ${client} (${company})`;
             document.getElementById('laudo-os').innerText = os;
@@ -844,6 +918,10 @@
             }
         }
 
+        // ============================================================
+        // SEÇÃO 14: JAVASCRIPT - EXPANDIR DETALHES (Event Viewer e Rede)
+        // ============================================================
+        // Abre/fecha os detalhes do card Event Viewer (BSOD).
         function toggleDetalhesEventos() {
             const el = document.getElementById('detalhes-eventos-lista');
             if (el) {
@@ -851,6 +929,7 @@
             }
         }
 
+        // Abre/fecha os detalhes do card de Rede.
         function toggleDetalhesRede() {
             const el = document.getElementById('detalhes-rede-lista');
             if (el) {
@@ -858,6 +937,10 @@
             }
         }
 
+        // ============================================================
+        // SEÇÃO 15: JAVASCRIPT - NOVA ANÁLISE
+        // ============================================================
+        // Volta para a etapa 1 e reseta barra, badges e campos.
         function reiniciarAnalise() {
             // Limpa formulário
             document.getElementById('client-name').value = '';
@@ -900,6 +983,10 @@
             document.getElementById('step-1').classList.remove('hidden');
         }
 
+        // ============================================================
+        // SEÇÃO 16: JAVASCRIPT - REMEDIAÇÕES (scripts PowerShell)
+        // ============================================================
+        // Envia a ação ao servidor (/api/remediar) e mostra o retorno.
         function executarRemediacao(acao, btn, textoStatus) {
             btn.disabled = true;
             btn.classList.replace('bg-blue-600', 'bg-yellow-600');
@@ -922,6 +1009,10 @@
             }, 1200);
         }
 
+        // ============================================================
+        // SEÇÃO 17: JAVASCRIPT - FINALIZAR E FECHAR SISTEMA
+        // ============================================================
+        // Encerra o servidor local e mostra a tela de despedida.
         function finalizarEFechar() {
             if (confirm("Deseja realmente encerrar o atendimento e fechar o FieldIT?")) {
                 // Dispara a requisição para desligar o backend PowerShell em segundo plano
