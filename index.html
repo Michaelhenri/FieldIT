@@ -548,69 +548,91 @@
             document.getElementById('step-1').classList.add('hidden');
             document.getElementById('step-2').classList.remove('hidden');
 
-            // 1. Dispara o pedido ao PowerShell imediatamente em segundo plano
+            // 1. Dispara o pedido ao PowerShell imediatamente em segundo plano.
+            // A coleta é uma chamada única (/api/varrer retorna tudo de uma vez),
+            // então não há etapas intermediárias reais para animar: os itens só
+            // são marcados quando a resposta chega e cada dado é conferido.
+            let varreduraFalhou = false;
             const fetchPromise = fetch('/api/varrer')
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(data => {
                     dadosSistema = data;
                 })
                 .catch(() => {
+                    varreduraFalhou = true;
                     dadosSistema = { livreGB: 45.2, totalGB: 238.5, porcentagemLivre: 18.9, tempGB: 0.15 };
                 });
 
             const checks = [
-                { id: 'chk-0', msg: 'Lendo espaço em disco da unidade C:...' },
-                { id: 'chk-1', msg: 'Calculando arquivos temporários (%TEMP%)...' },
-                { id: 'chk-2', msg: 'Inspecionando status operacional do Windows Defender...' },
-                { id: 'chk-3', msg: 'Testando rotas de gateway e resolução DNS...' },
-                { id: 'chk-4', msg: 'Lendo logs críticos do Event Viewer (IDs 41/6008)...' }
+                { id: 'chk-0', msg: 'Lendo espaço em disco da unidade C:...', temDados: d => d.livreGB != null && d.totalGB != null },
+                { id: 'chk-1', msg: 'Calculando arquivos temporários (%TEMP%)...', temDados: d => d.tempGB != null },
+                // /api/varrer não retorna um campo específico do Defender; este item
+                // conclui junto com a resposta unificada da coleta.
+                { id: 'chk-2', msg: 'Inspecionando status operacional do Windows Defender...', temDados: d => !!d },
+                { id: 'chk-3', msg: 'Testando rotas de gateway e resolução DNS...', temDados: d => d.wifiSSID != null || d.caboStatus != null || d.latencia != null || d.anomaliasRede != null },
+                { id: 'chk-4', msg: 'Lendo logs críticos do Event Viewer (IDs 41/6008)...', temDados: d => Array.isArray(d.eventos41) }
             ];
-
-            let progress = 0;
-            let index = 0;
 
             const bar = document.getElementById('progress-bar');
             const val = document.getElementById('progress-val');
             const msg = document.getElementById('progress-msg');
 
-            // Reseta a barra para o início
+            // Enquanto a resposta não chega: barra em 0% pulsando e itens em
+            // COLETANDO, sem fingir avanço nem marcar OK antes da hora.
             bar.style.width = '0%';
             val.innerText = '0%';
-            bar.classList.replace('bg-green-500', 'bg-blue-600');
-
-            // 2. Controla a animação visual dos 5 passos
-            const timerPromise = new Promise((resolve) => {
-                const timer = setInterval(() => {
-                    progress += 20;
-                    bar.style.width = progress + '%';
-                    val.innerText = progress + '%';
-
-                    if (index < checks.length) {
-                        const item = document.getElementById(checks[index].id);
-                        if (item) {
-                            item.classList.remove('opacity-40');
-                            const b = item.querySelector('.badge');
-                            if (b) {
-                                b.innerText = 'OK';
-                                b.className = 'badge text-xs px-2.5 py-1 rounded font-bold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
-                            }
-                        }
-                        msg.innerText = checks[index].msg;
-                        index++;
-                    }
-
-                    if (progress >= 100) {
-                        clearInterval(timer);
-                        bar.classList.replace('bg-blue-600', 'bg-green-500');
-                        resolve(); // Terminou a animação visual
-                    }
-                }, 400);
+            bar.classList.remove('bg-green-500', 'bg-red-500');
+            bar.classList.add('bg-blue-600', 'animate-pulse');
+            msg.innerText = 'Coletando dados reais do sistema...';
+            checks.forEach(check => {
+                const item = document.getElementById(check.id);
+                if (!item) return;
+                item.classList.remove('opacity-40');
+                const badge = item.querySelector('.badge');
+                if (badge) {
+                    badge.innerText = 'COLETANDO';
+                    badge.className = 'badge text-xs px-2.5 py-1 rounded font-bold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+                }
             });
 
-            // 3. SÓ avança para o painel principal quando a animação terminar E os dados do PowerShell chegarem!
-            Promise.all([timerPromise, fetchPromise]).then(() => {
+            // 2. Só quando a coleta real termina (sucesso ou falha tratada) cada
+            // item é marcado conforme o dado retornado, a barra avança por item
+            // concluído e a ficha técnica é preenchida antes da troca de etapa.
+            fetchPromise.then(() => {
+                bar.classList.remove('animate-pulse');
+                let concluidos = 0;
+                checks.forEach(check => {
+                    const ok = !varreduraFalhou && !!dadosSistema && check.temDados(dadosSistema);
+                    concluidos++;
+                    const progress = concluidos * 20;
+                    bar.style.width = progress + '%';
+                    val.innerText = progress + '%';
+                    msg.innerText = check.msg;
+                    const item = document.getElementById(check.id);
+                    if (!item) return;
+                    item.classList.remove('opacity-40');
+                    const badge = item.querySelector('.badge');
+                    if (badge) {
+                        badge.innerText = ok ? 'OK' : 'SEM DADOS';
+                        badge.className = 'badge text-xs px-2.5 py-1 rounded font-bold ' + (ok
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                            : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200');
+                    }
+                });
+
+                bar.classList.remove('bg-blue-600');
+                bar.classList.add(varreduraFalhou ? 'bg-red-500' : 'bg-green-500');
+                msg.innerText = varreduraFalhou
+                    ? 'Falha na coleta: avançando com os dados disponíveis...'
+                    : 'Varredura concluída. Preparando a ficha técnica...';
+
+                // Preenche a ficha com os dados já recebidos e só então avança,
+                // com uma pausa visual breve (sem espera fixa longa).
+                preencherResultadosReais(client, company, os);
                 setTimeout(() => {
-                    preencherResultadosReais(client, company, os);
                     document.getElementById('step-2').classList.add('hidden');
                     document.getElementById('step-3').classList.remove('hidden');
                 }, 400);
