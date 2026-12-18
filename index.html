@@ -819,8 +819,21 @@
                         badgeEventos.className = "text-xs px-2.5 py-0.5 rounded font-bold bg-red-100 text-red-800";
                         badgeEventos.innerText = `${listaEventos.length} DESLIGAMENTOS ID 41`;
                         textoStatusEventos.innerText = "Histórico aponta interrupções abruptas. Clique para ver as datas.";
-                        containerDetalhes.innerHTML = `<p class="font-semibold text-red-500 mb-1">Datas registradas:</p>` +
-                            listaEventos.map(dataEv => `<div class="flex items-center space-x-2"><span>⚠️</span> <span>${dataEv}</span></div>`).join('');
+                        containerDetalhes.innerHTML = `<p class="font-semibold text-red-500 mb-1">Incidentes nos últimos 3 dias (Kernel-Power):</p><p class="text-[11px] opacity-80 mb-2">O evento 41 é registrado na religada do PC. O "último sinal de vida" é uma estimativa: o último registro antes da queda (evento 6008 ou último evento do log), não necessariamente o instante exato do desligamento.</p>` +
+                            listaEventos.map((dataEv, i) => {
+                                const det = (Array.isArray(dadosSistema.eventosDetalhes) ? dadosSistema.eventosDetalhes[i] : null) || {};
+                                const ultimoSinal = det.ultimoSinalVida
+                                    ? `<div>🕐 Último sinal de vida (estimativa): <strong>${det.ultimoSinalVida}</strong></div>`
+                                    : '<div>🕐 Último sinal de vida: não foi possível estimar</div>';
+                                const bugcheck = det.bugcheckCode
+                                    ? `<div>💥 Código de tela azul (BugcheckCode): <strong>${det.bugcheckCode}</strong></div>`
+                                    : '';
+                                return `<div class="border border-red-200 dark:border-red-900/40 rounded-lg p-2 space-y-1">`
+                                    + ultimoSinal
+                                    + `<div>🔌 Religado em (registro do Event ID 41): <strong>${det.religadoEm || dataEv}</strong></div>`
+                                    + bugcheck
+                                    + '</div>';
+                            }).join('');
                     } else {
                         badgeEventos.className = "text-xs px-2.5 py-0.5 rounded font-bold bg-green-100 text-green-800";
                         badgeEventos.innerText = "NORMAL";
