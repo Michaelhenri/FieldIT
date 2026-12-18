@@ -76,15 +76,66 @@ while ($listener.IsListening) {
 
         # 4. Eventos Críticos do Event Viewer (ID 41) - Com filtro de 3 dias
         $dataLimite = (Get-Date).AddDays(-3)
-        $eventosCriticos = Get-WinEvent -FilterHashtable @{LogName = 'System'; Id = 41; StartTime = $dataLimite } -ErrorAction SilentlyContinue | Select-Object TimeCreated -First 3
+        # O evento 41 é registrado na religada; o "último sinal de vida" é uma
+        # estimativa do desligamento, vinda do evento 6008 (que traz a hora do
+        # desligamento inesperado) ou, na falta dele, do último evento do log
+        # System registrado antes da queda.
+        $eventosCriticos = Get-WinEvent -FilterHashtable @{LogName='System'; Id=41; StartTime=$dataLimite} -MaxEvents 3 -ErrorAction SilentlyContinue
+        $eventos6008 = Get-WinEvent -FilterHashtable @{LogName='System'; Id=6008; StartTime=$dataLimite} -ErrorAction SilentlyContinue
         $listaEventosJson = @()
+        $listaDetalhesJson = @()
         if ($eventosCriticos) {
             foreach ($ev in $eventosCriticos) {
-                $dataStr = $ev.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")
+                $dataStr = $ev.TimeCreated.ToString("dd/MM/yyyy HH:mm")
                 $listaEventosJson += "`"$dataStr`""
+
+                # Código de tela azul (BugcheckCode é a 1ª propriedade do ID 41)
+                $bugcheckJson = "null"
+                try {
+                    if ($ev.Properties -and $ev.Properties.Count -gt 0 -and $ev.Properties[0].Value) {
+                        $bugcheckJson = "`"0x{0:X}`"" -f [int64]$ev.Properties[0].Value
+                    }
+                } catch { }
+
+                # Último sinal de vida: 1ª tentativa é o 6008 mais próximo no tempo
+                $ultimoSinal = $null
+                if ($eventos6008) {
+                    $ev6008 = $eventos6008 | Sort-Object { [math]::Abs(($_.TimeCreated - $ev.TimeCreated).TotalMinutes) } | Select-Object -First 1
+                    if ($ev6008 -and [math]::Abs(($ev6008.TimeCreated - $ev.TimeCreated).TotalMinutes) -le 120) {
+                        try {
+                            $props = @($ev6008.Properties | ForEach-Object { "$($_.Value)" -replace '[^0-9/: ]', '' })
+                            $candidatos = @()
+                            if ($props.Count -ge 2) { $candidatos += "$($props[1]) $($props[0])"; $candidatos += "$($props[0]) $($props[1])" }
+                            if ($ev6008.Message -match '([0-9]{2}:[0-9]{2})[^0-9]*([0-9]{2}/[0-9]{2}/[0-9]{4})') {
+                                $candidatos += "$($Matches[2]) $($Matches[1])"
+                            }
+                            foreach ($cand in $candidatos) {
+                                $dt = [datetime]::MinValue
+                                if ([datetime]::TryParse($cand, [ref]$dt) -and $dt -lt $ev.TimeCreated.AddMinutes(5) -and $dt -gt $ev.TimeCreated.AddDays(-90)) {
+                                    $ultimoSinal = $dt
+                                    break
+                                }
+                            }
+                        } catch { }
+                    }
+                }
+
+                # Fallback: último evento do log System de pelo menos 2 minutos
+                # antes do 41 (evita pegar eventos da própria inicialização)
+                if (-not $ultimoSinal) {
+                    try {
+                        $ultimoEv = Get-WinEvent -FilterHashtable @{LogName='System'; EndTime=$ev.TimeCreated.AddMinutes(-2)} -MaxEvents 1 -ErrorAction SilentlyContinue
+                        if ($ultimoEv) { $ultimoSinal = $ultimoEv.TimeCreated }
+                    } catch { }
+                }
+
+                $ultimoJson = "null"
+                if ($ultimoSinal) { $ultimoJson = "`"$($ultimoSinal.ToString('dd/MM/yyyy HH:mm'))`"" }
+                $listaDetalhesJson += "{`"religadoEm`": `"$dataStr`", `"ultimoSinalVida`": $ultimoJson, `"bugcheckCode`": $bugcheckJson}"
             }
         }
         $eventosJsonArray = "[" + ($listaEventosJson -join ",") + "]"
+        $detalhesJsonArray = "[" + ($listaDetalhesJson -join ",") + "]"
 
         # 5. VARREDURA E DIAGNÓSTICO DE REDE
         $anomaliasRede = @()
@@ -168,7 +219,7 @@ while ($listener.IsListening) {
         $anomaliasRedeJson = "[" + ($anomaliasRede -join ",") + "]"
 
         # Retorna o JSON unificado
-        $json = "{`"so`": `"$sistemaOperacional`", `"ram`": $ramTotalGB, `"cpu`": `"$nomeCpu`", `"placaMae`": `"$nomePlacaMae`", `"gpu`": `"$nomeGpu`", `"livreGB`": $livreRealGB_C, `"totalGB`": $totalGB_C, `"porcentagemLivre`": $porcentagemLivre_C, `"discos`": $discosJsonArray, `"tempGB`": $tamanhoTempGB, `"eventos41`": $eventosJsonArray, `"redeAdaptores`": $adaptersJsonArray, `"wifiSSID`": `"$ssid`", `"wifiSinal`": `"$sinalWifi`", `"latencia`": $latenciaMs, `"anomaliasRede`": $anomaliasRedeJson, `"caboStatus`": `"$caboStatus`"}"
+        $json = "{`"so`": `"$sistemaOperacional`", `"ram`": $ramTotalGB, `"cpu`": `"$nomeCpu`", `"placaMae`": `"$nomePlacaMae`", `"gpu`": `"$nomeGpu`", `"livreGB`": $livreRealGB_C, `"totalGB`": $totalGB_C, `"porcentagemLivre`": $porcentagemLivre_C, `"discos`": $discosJsonArray, `"tempGB`": $tamanhoTempGB, `"eventos41`": $eventosJsonArray, `"eventosDetalhes`": $detalhesJsonArray, `"redeAdaptores`": $adaptersJsonArray, `"wifiSSID`": `"$ssid`", `"wifiSinal`": `"$sinalWifi`", `"latencia`": $latenciaMs, `"anomaliasRede`": $anomaliasRedeJson, `"caboStatus`": `"$caboStatus`"}"
             
         $buffer = [System.Text.Encoding]::UTF8.GetBytes($json)
         $response.ContentType = "application/json"
